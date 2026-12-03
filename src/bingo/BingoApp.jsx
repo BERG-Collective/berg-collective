@@ -190,7 +190,9 @@ function useBingoMeta(title) {
 // Maps a server-supplied theme name to its stylesheet class. Unknown values
 // yield no class, leaving the default BERGHAUS look in place.
 function themeClass(theme) {
-  return theme === 'midnight-rooftop' ? styles.themeMidnightRooftop : '';
+  if (theme === 'midnight-rooftop') return styles.themeMidnightRooftop;
+  if (theme === 'holiday-mixer') return styles.themeHolidayMixer;
+  return '';
 }
 
 function BingoShell({ children, gameCode, minimal = false, theme }) {

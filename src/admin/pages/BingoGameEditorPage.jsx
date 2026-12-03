@@ -477,6 +477,11 @@ export default function BingoGameEditorPage() {
                   label: 'BERGHAUS (default)',
                   swatches: ['#173d2d', '#d8aa3c', '#f3eee3', '#ad5538'],
                 },
+                {
+                  value: 'holiday-mixer',
+                  label: 'Toy Drive & Holiday Mixer',
+                  swatches: ['#6b1a26', '#c9a24b', '#f6eedf', '#2f5a3b'],
+                },
                 // Midnight Rooftop is withheld until the dark surfaces are done.
                 // It currently only flips text to near-white while ~27 surfaces
                 // keep hardcoded light backgrounds, which renders the player

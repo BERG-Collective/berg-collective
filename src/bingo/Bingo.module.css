@@ -30,8 +30,34 @@
   --bingo-line: #1E3563;
 }
 
+/*
+ * Toy Drive & Holiday Mixer theme. A light theme on purpose: it swaps the
+ * BERGHAUS tokens for the flyer's burgundy, gold, and cream so the existing
+ * light card surfaces stay readable (unlike a full dark theme). Pine green
+ * stands in for the clay accent, echoing the flyer's evergreen sprigs.
+ */
+.themeHolidayMixer {
+  --bingo-ink: #2a1216;
+  --bingo-forest: #6b1a26;
+  --bingo-deep: #4a0f19;
+  --bingo-gold: #c9a24b;
+  --bingo-bone: #f6eedf;
+  --bingo-paper: #fffbf4;
+  --bingo-clay: #2f5a3b;
+  --bingo-line: #e2d3bd;
+}
+
+.shell.themeHolidayMixer {
+  background:
+    linear-gradient(rgba(107, 26, 38, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(107, 26, 38, 0.04) 1px, transparent 1px),
+    var(--bingo-bone);
+  background-size: 38px 38px;
+}
+
 /* Keep scannable codes immune to theming. */
-.themeMidnightRooftop :is(canvas, svg[data-qr], [data-qr-surface]) {
+.themeMidnightRooftop :is(canvas, svg[data-qr], [data-qr-surface]),
+.themeHolidayMixer :is(canvas, svg[data-qr], [data-qr-surface]) {
   background: #fff;
 }
 

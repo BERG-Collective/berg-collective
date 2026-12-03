@@ -319,7 +319,7 @@ export async function getPlayerState(queryable, participantId, gameCode) {
 // Optional per-event themes live in bingo_games.settings so BERGHAUS stays the
 // default and a theme is never a global rebrand. Unknown values fall back to
 // the house look rather than rendering an unstyled room.
-export const BINGO_THEMES = ['berghaus', 'midnight-rooftop'];
+export const BINGO_THEMES = ['berghaus', 'midnight-rooftop', 'holiday-mixer'];
 
 export function readGameTheme(game) {
   const settings = game?.settings || {};
