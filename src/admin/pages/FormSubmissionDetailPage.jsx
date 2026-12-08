@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useApi } from '../hooks/useApi';
+import { SURVEY_FORM_TYPE, csvColumns } from '../../../shared/surveys/yearEnd2026.js';
 import styles from './FormSubmissionDetailPage.module.css';
 
 const TYPE_LABELS = {
@@ -12,6 +13,7 @@ const TYPE_LABELS = {
   volunteer: 'Volunteer Signup',
   aisummit_openai: 'AI Summit — OpenAI ChatGPT Plus Claim',
   aisummit_survey: 'AI Summit 2026 — Pulse Survey',
+  survey_year_end_2026: '2026 Year-End Survey',
 };
 
 const FIELD_LABELS = {
@@ -138,7 +140,13 @@ export default function FormSubmissionDetailPage() {
   if (!submission) return null;
 
   const data = submission.data || {};
-  const dataEntries = Object.entries(data).filter(([, v]) => v != null && v !== '');
+  const isYearEndSurvey = submission.form_type === SURVEY_FORM_TYPE;
+  // Survey answers are nested (lists, grids, rankings); show them as readable
+  // question/answer pairs instead of raw objects.
+  const dataEntries = (isYearEndSurvey
+    ? [['name', data.name], ['email', data.email], ...csvColumns().map((c) => [c.header, c.get(data)])]
+    : Object.entries(data)
+  ).filter(([, v]) => v != null && v !== '');
 
   return (
     <div className={styles.page}>
@@ -199,7 +207,7 @@ export default function FormSubmissionDetailPage() {
             {dataEntries.map(([key, value]) => (
               <div key={key} className={styles.fieldRow}>
                 <dt className={styles.fieldLabel}>
-                  {FIELD_LABELS[key] || key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
+                  {FIELD_LABELS[key] || (isYearEndSurvey ? key : key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()))}
                 </dt>
                 <dd className={styles.fieldValue}>
                   {key === 'email' ? (

@@ -18,6 +18,7 @@ import FormSubmissionsPage from './pages/FormSubmissionsPage';
 import FormSubmissionDetailPage from './pages/FormSubmissionDetailPage';
 import DocumentsPage from './pages/DocumentsPage';
 import SurveyResultsPage from './pages/SurveyResultsPage';
+import YearEndSurveyResultsPage from './pages/YearEndSurveyResultsPage';
 import BingoGamesPage from './pages/BingoGamesPage';
 import BingoGameEditorPage from './pages/BingoGameEditorPage';
 import BingoLivePage from './pages/BingoLivePage';
@@ -100,6 +101,7 @@ function AdminRoutes() {
         <Route path="forms" element={<FormSubmissionsPage />} />
         <Route path="forms/:id" element={<FormSubmissionDetailPage />} />
         <Route path="surveys/aisummit" element={<SurveyResultsPage />} />
+        <Route path="surveys/year-end-2026" element={<YearEndSurveyResultsPage />} />
         <Route path="media" element={<MediaLibraryPage />} />
         <Route path="documents" element={<DocumentsPage />} />
         <Route path="users" element={<UsersPage />} />

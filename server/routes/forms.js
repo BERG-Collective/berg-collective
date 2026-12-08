@@ -5,6 +5,12 @@ import { put } from '@vercel/blob';
 import { getPool } from '../db/connection.js';
 import { verifyToken } from '../middleware/auth.js';
 import { verifyTurnstile } from '../middleware/turnstile.js';
+import {
+  SURVEY_FORM_TYPE,
+  QUESTIONS,
+  sanitizeAnswers,
+  csvColumns,
+} from '../../shared/surveys/yearEnd2026.js';
 
 const router = Router();
 
@@ -532,6 +538,119 @@ router.get('/aisummit-survey/results', verifyToken, async (req, res) => {
   } catch (err) {
     console.error('AI Summit survey results error:', err);
     res.status(500).json({ error: 'Failed to fetch survey results' });
+  }
+});
+
+// ─── BERG 2026 Year-End Survey (public link, results in admin) ───
+// Questions, validation, totals and CSV columns all come from
+// shared/surveys/yearEnd2026.js.
+
+const parseSubmission = (row) => ({
+  id: row.id,
+  created_at: row.created_at,
+  ...(typeof row.data === 'string' ? JSON.parse(row.data) : row.data || {}),
+});
+
+router.post('/surveys/year-end-2026', rejectBot, verifyTurnstile, async (req, res) => {
+  try {
+    const answers = sanitizeAnswers(req.body?.answers);
+    if (Object.keys(answers).length === 0) {
+      return res.status(400).json({ error: 'Please answer at least one question before submitting.' });
+    }
+
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 200) : '';
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().slice(0, 320) : '';
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'That email address doesn’t look right. Fix it or leave it blank.' });
+    }
+
+    const data = { ...answers };
+    if (name) data.name = name;
+    if (email) data.email = email;
+
+    const pool = getPool();
+
+    // Respondents who leave an email can resubmit; their newest answers replace the old ones.
+    if (email) {
+      const { rows: existing } = await pool.query(
+        `SELECT id FROM form_submissions
+         WHERE form_type = $1 AND LOWER(data::jsonb->>'email') = LOWER($2)
+         ORDER BY created_at DESC LIMIT 1`,
+        [SURVEY_FORM_TYPE, email]
+      );
+      if (existing.length > 0) {
+        await pool.query('UPDATE form_submissions SET data = $1 WHERE id = $2', [
+          JSON.stringify(data),
+          existing[0].id,
+        ]);
+        return res.status(200).json({ message: 'Your updated answers replaced your earlier response. Thank you!' });
+      }
+    }
+
+    await pool.query('INSERT INTO form_submissions (form_type, data) VALUES ($1, $2)', [
+      SURVEY_FORM_TYPE,
+      JSON.stringify(data),
+    ]);
+    return res.status(201).json({ message: 'Your answers will shape BERG’s programming for 2027. We appreciate you taking the time.' });
+  } catch (err) {
+    console.error('Year-end survey error:', err);
+    return res.status(500).json({ error: 'Failed to submit. Please try again.' });
+  }
+});
+
+router.get('/surveys/year-end-2026/results', verifyToken, async (req, res) => {
+  try {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, data, created_at FROM form_submissions
+       WHERE form_type = $1 ORDER BY created_at DESC`,
+      [SURVEY_FORM_TYPE]
+    );
+    const responses = rows.map(parseSubmission);
+    // Full answers go to the admin page so it can filter (e.g. ERG leads only)
+    // and re-total in the browser with the same summarize() the server uses.
+    return res.json({
+      total: responses.length,
+      latest: responses[0]?.created_at || null,
+      responses: responses.map((r) => ({
+        ...r,
+        answered: QUESTIONS.filter((q) => r[q.id] != null).length,
+      })),
+    });
+  } catch (err) {
+    console.error('Year-end survey results error:', err);
+    return res.status(500).json({ error: 'Failed to fetch survey results' });
+  }
+});
+
+router.get('/surveys/year-end-2026/export.csv', verifyToken, async (req, res) => {
+  try {
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, data, created_at FROM form_submissions
+       WHERE form_type = $1 ORDER BY created_at DESC`,
+      [SURVEY_FORM_TYPE]
+    );
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const columns = csvColumns();
+    const lines = [
+      ['Response ID', 'Submitted (UTC)', 'Name', 'Email', ...columns.map((c) => c.header)].map(esc).join(','),
+      ...rows.map(parseSubmission).map((r) =>
+        [r.id, new Date(r.created_at).toISOString(), r.name, r.email, ...columns.map((c) => c.get(r))]
+          .map(esc)
+          .join(',')
+      ),
+    ];
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="berg-year-end-survey-2026-${new Date().toISOString().slice(0, 10)}.csv"`
+    );
+    // Byte-order mark so Excel reads the curly quotes and dashes correctly.
+    return res.send(String.fromCharCode(0xfeff) + lines.join('\n'));
+  } catch (err) {
+    console.error('Year-end survey export error:', err);
+    return res.status(500).json({ error: 'Failed to export survey responses' });
   }
 });
 

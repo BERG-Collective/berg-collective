@@ -9,6 +9,7 @@ const CONTENT_NAV = [
   { to: '/admin/events', label: 'Events', icon: 'event' },
   { to: '/admin/bingo', label: 'Networking Bingo', icon: 'qr_code_2' },
   { to: '/admin/forms', label: 'Forms', icon: 'inbox' },
+  { to: '/admin/surveys/year-end-2026', label: 'Surveys', icon: 'ballot' },
   { to: '/admin/media', label: 'Media Library', icon: 'photo_library' },
   { to: '/admin/documents', label: 'Documents', icon: 'folder_open' },
 ];
