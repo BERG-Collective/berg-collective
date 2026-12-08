@@ -144,7 +144,7 @@ export default function FormSubmissionDetailPage() {
   // Survey answers are nested (lists, grids, rankings); show them as readable
   // question/answer pairs instead of raw objects.
   const dataEntries = (isYearEndSurvey
-    ? [['name', data.name], ['email', data.email], ...csvColumns().map((c) => [c.header, c.get(data)])]
+    ? [['name', data.name], ['email', data.email], ['company', data.company], ...csvColumns().map((c) => [c.header, c.get(data)])]
     : Object.entries(data)
   ).filter(([, v]) => v != null && v !== '');
 

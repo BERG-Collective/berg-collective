@@ -27,6 +27,16 @@ const AGREEMENT = [
   { value: 'strongly_disagree', label: 'Strongly disagree' },
 ];
 
+// Same stored values as AGREEMENT so results stay comparable; labels answer a
+// "Will you…?" question instead of an agree/disagree statement.
+const LIKELIHOOD = [
+  { value: 'strongly_agree', label: 'Definitely' },
+  { value: 'agree', label: 'Probably' },
+  { value: 'neutral', label: 'Not sure' },
+  { value: 'disagree', label: 'Probably not' },
+  { value: 'strongly_disagree', label: 'Definitely not' },
+];
+
 const VALUE_SCALE = [
   { value: 'not_experienced', label: "Haven't experienced" },
   { value: 'not_valuable', label: 'Not valuable' },
@@ -58,8 +68,8 @@ export const SECTIONS = [
       {
         id: 'recommend',
         type: 'single',
-        prompt: 'I will recommend BERG to a colleague or potential individual member.',
-        options: AGREEMENT,
+        prompt: 'Will you recommend BERG to a colleague or potential individual member?',
+        options: LIKELIHOOD,
       },
       {
         id: 'valuable_events',

@@ -560,6 +560,7 @@ router.post('/surveys/year-end-2026', rejectBot, verifyTurnstile, async (req, re
 
     const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 200) : '';
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().slice(0, 320) : '';
+    const company = typeof req.body?.company === 'string' ? req.body.company.trim().slice(0, 200) : '';
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: 'That email address doesn’t look right. Fix it or leave it blank.' });
     }
@@ -567,6 +568,7 @@ router.post('/surveys/year-end-2026', rejectBot, verifyTurnstile, async (req, re
     const data = { ...answers };
     if (name) data.name = name;
     if (email) data.email = email;
+    if (company) data.company = company;
 
     const pool = getPool();
 
@@ -634,9 +636,9 @@ router.get('/surveys/year-end-2026/export.csv', verifyToken, async (req, res) =>
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const columns = csvColumns();
     const lines = [
-      ['Response ID', 'Submitted (UTC)', 'Name', 'Email', ...columns.map((c) => c.header)].map(esc).join(','),
+      ['Response ID', 'Submitted (UTC)', 'Name', 'Email', 'Company', ...columns.map((c) => c.header)].map(esc).join(','),
       ...rows.map(parseSubmission).map((r) =>
-        [r.id, new Date(r.created_at).toISOString(), r.name, r.email, ...columns.map((c) => c.get(r))]
+        [r.id, new Date(r.created_at).toISOString(), r.name, r.email, r.company, ...columns.map((c) => c.get(r))]
           .map(esc)
           .join(',')
       ),

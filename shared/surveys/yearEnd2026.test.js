@@ -88,7 +88,7 @@ test('CSV columns turn stored values into readable labels', () => {
   const columns = csvColumns();
   const row = { recommend: 'strongly_agree', pillar_rank: ['mobility', 'community', 'professional'], career_support: { sponsor: 'somewhat' } };
   const get = (prefix) => columns.find((c) => c.header.startsWith(prefix)).get(row);
-  assert.equal(get('Q2.'), 'Strongly agree');
+  assert.equal(get('Q2.'), 'Definitely');
   assert.equal(get('Q20.'), 'Economic Mobility > Fostering Community > Professional Development');
   assert.equal(get('Q14. A sponsor'), 'Somewhat valuable');
   assert.ok(SECTIONS.length >= 6);

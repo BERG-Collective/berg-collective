@@ -842,6 +842,19 @@
   font-size: 14px;
   font-weight: 600;
 }
+.fieldWide {
+  grid-column: 1 / -1;
+}
+.fieldHint {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.fieldError {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bad);
+}
 .field .input {
   width: 100%;
   margin: 0;

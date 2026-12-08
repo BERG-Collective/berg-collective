@@ -177,7 +177,8 @@ function QuestionResult({ question, entry }) {
 
 function ResponseDetail({ response }) {
   const rows = useMemo(
-    () => csvColumns().map((c) => [c.header, c.get(response)]).filter(([, v]) => v),
+    () =>
+      [['Company', response.company], ...csvColumns().map((c) => [c.header, c.get(response)])].filter(([, v]) => v),
     [response]
   );
   return (
@@ -362,7 +363,7 @@ export default function YearEndSurveyResultsPage() {
             <StatCard
               label="Would recommend BERG"
               value={recommend.answered ? `${pct(agree, recommend.answered)}%` : '—'}
-              sub={`Agree or strongly agree · ${recommend.answered} answered`}
+              sub={`Definitely or probably · ${recommend.answered} answered`}
             />
             <StatCard
               label="BERG helped a career win"
@@ -412,6 +413,7 @@ export default function YearEndSurveyResultsPage() {
                     <tr>
                       <th>Submitted</th>
                       <th>Respondent</th>
+                      <th>Company</th>
                       <th>ERG lead</th>
                       <th className={styles.num}>Questions answered</th>
                       <th aria-label="Details" />
@@ -451,6 +453,7 @@ function FragmentRow({ response, open, onToggle }) {
             <span className={styles.anon}>Anonymous</span>
           )}
         </td>
+        <td>{response.company || <span className={styles.anon}>—</span>}</td>
         <td>{response.erg_lead === 'yes' ? 'Yes' : response.erg_lead === 'no' ? 'No' : '—'}</td>
         <td className={styles.num}>{response.answered}</td>
         <td className={styles.num}>
@@ -461,7 +464,7 @@ function FragmentRow({ response, open, onToggle }) {
       </tr>
       {open && (
         <tr className={styles.detailRow}>
-          <td colSpan={5}>
+          <td colSpan={6}>
             <ResponseDetail response={response} />
           </td>
         </tr>

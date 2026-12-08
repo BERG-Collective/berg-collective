@@ -324,8 +324,8 @@ export default function YearEndSurveyPage() {
   useSurveyHead();
   const [draft] = useState(loadDraft);
   const [answers, setAnswers] = useState(draft?.answers || {});
-  const [contact, setContact] = useState(draft?.contact || { name: '', email: '' });
-  const [step, setStep] = useState('intro'); // 'intro' | section id | 'contact'
+  const [contact, setContact] = useState({ name: '', email: '', company: '', ...(draft?.contact || {}) });
+  const [step, setStep] = useState('intro'); // 'intro' | 'about' | section id
   const [offerResume, setOfferResume] = useState(
     Boolean(draft && (Object.keys(draft.answers || {}).length || (draft.step && draft.step !== 'intro')))
   );
@@ -341,7 +341,9 @@ export default function YearEndSurveyPage() {
   const visibleSections = SECTIONS.filter((s) => isSectionVisible(s, answers));
   const visibleQuestions = visibleSections.flatMap((s) => s.questions);
   const answeredCount = visibleQuestions.filter((q) => isAnswered(q, answers)).length;
-  const steps = [...visibleSections.map((s) => s.id), 'contact'];
+  // "About you" (name, email, company) opens the survey; the last question page submits.
+  const steps = ['about', ...visibleSections.map((s) => s.id)];
+  const lastStep = steps[steps.length - 1];
   // If the ERG page disappears while someone is on it, land on the next page.
   const current = step === 'intro' || steps.includes(step) ? step : steps[0];
   const stepIndex = steps.indexOf(current);
@@ -398,7 +400,7 @@ export default function YearEndSurveyPage() {
       // Nothing to clear.
     }
     setAnswers({});
-    setContact({ name: '', email: '' });
+    setContact({ name: '', email: '', company: '' });
     setOfferResume(false);
     setConfirmRestart(false);
   }
@@ -406,7 +408,7 @@ export default function YearEndSurveyPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     // Pressing Enter in a write-in box on an earlier step must not submit the survey.
-    if (current !== 'contact') return;
+    if (current !== lastStep) return;
     if (answeredCount === 0) {
       setStatus('error');
       setMessage('Answer at least one question before you submit. Use Back to return to the questions.');
@@ -427,6 +429,7 @@ export default function YearEndSurveyPage() {
           answers,
           name: contact.name,
           email: contact.email,
+          company: contact.company,
           cf_turnstile_token: captchaToken,
           company_url: honeypotRef.current?.value || '',
         }),
@@ -456,12 +459,10 @@ export default function YearEndSurveyPage() {
         .flatMap((s) => s.questions)
         .filter((q) => isAnswered(q, draft.answers || {})).length
     : 0;
-  const resumeTarget = draft && (steps.includes(draft.step) ? draft.step : steps[0]);
-  const nextLabel = (index) => {
-    const nextId = steps[index + 1];
-    if (nextId === 'contact') return 'Last step: About you';
-    return `Next: ${visibleSections.find((s) => s.id === nextId)?.title}`;
-  };
+  // Drafts from the earlier layout used 'contact' for the final page.
+  const resumeTarget =
+    draft && (steps.includes(draft.step) ? draft.step : draft.step === 'contact' ? lastStep : steps[0]);
+  const nextLabel = (index) => `Next: ${visibleSections.find((s) => s.id === steps[index + 1])?.title}`;
 
   return (
     <div className={styles.page}>
@@ -533,20 +534,20 @@ export default function YearEndSurveyPage() {
               <li><strong>Your progress saves</strong> on this device, so you can come back and finish later.</li>
             </ul>
             <ol className={styles.outline}>
+              <li>
+                <span className={styles.outlineNum}>1</span>
+                <span className={styles.outlineTitle}>About you</span>
+                <span className={styles.outlineMeta}>Name, personal email, company · optional</span>
+              </li>
               {visibleSections.map((s, i) => (
                 <li key={s.id}>
-                  <span className={styles.outlineNum}>{i + 1}</span>
+                  <span className={styles.outlineNum}>{i + 2}</span>
                   <span className={styles.outlineTitle}>{s.title}</span>
                   <span className={styles.outlineMeta}>
                     {s.questions.length} question{s.questions.length === 1 ? '' : 's'}
                   </span>
                 </li>
               ))}
-              <li>
-                <span className={styles.outlineNum}>{steps.length}</span>
-                <span className={styles.outlineTitle}>About you</span>
-                <span className={styles.outlineMeta}>Optional · then submit</span>
-              </li>
             </ol>
             {!offerResume && (
               <button type="button" className={styles.primaryBtn} onClick={() => goTo(steps[0])}>
@@ -627,19 +628,34 @@ export default function YearEndSurveyPage() {
                 {section.questions.map((q) => (
                   <Question key={q.id} q={q} answers={answers} setAnswer={setAnswer} />
                 ))}
+                {current === lastStep && (
+                  <>
+                    <p className={styles.reviewNote}>
+                      You answered <strong>{answeredCount} of {visibleQuestions.length}</strong> questions.
+                      {answeredCount < visibleQuestions.length && ' You can go back to any step using the bar above.'}
+                    </p>
+                    <div className={styles.submitArea}>
+                      <Turnstile onVerify={setCaptchaToken} />
+                      {status === 'error' && <p className={styles.error} role="alert">{message}</p>}
+                      <p className={styles.privacy}>
+                        Responses are reviewed only by the BERG Collective team and used to plan our programming.
+                      </p>
+                    </div>
+                  </>
+                )}
               </section>
             ) : (
-              <section key="contact" className={styles.section} aria-labelledby="section-contact">
+              <section key="about" className={styles.section} aria-labelledby="section-about">
                 <div className={styles.sectionHead}>
-                  <span className={styles.sectionIndex}>{String(stepIndex + 1).padStart(2, '0')}</span>
-                  <h2 id="section-contact" className={styles.sectionTitle} ref={headingRef} tabIndex={-1}>
+                  <span className={styles.sectionIndex}>01</span>
+                  <h2 id="section-about" className={styles.sectionTitle} ref={headingRef} tabIndex={-1}>
                     About you <em>(optional)</em>
                   </h2>
                 </div>
                 <p className={styles.sectionIntro}>
-                  Leave these blank to stay anonymous. Add your email if you’d like us to follow up, or if you
-                  want to update your answers later. Sending the survey again with the same email replaces your
-                  earlier response.
+                  Tell us who you are. All three are optional, so leave them blank if you’d rather stay
+                  anonymous. With your personal email, we can follow up, and you can update your answers later by
+                  submitting again with the same email.
                 </p>
                 <div className={styles.contactGrid}>
                   <label className={styles.field}>
@@ -653,27 +669,37 @@ export default function YearEndSurveyPage() {
                     />
                   </label>
                   <label className={styles.field}>
-                    <span>Email</span>
+                    <span>Personal email</span>
                     <input
                       className={`${styles.input} ${emailOk ? '' : styles.inputBad}`}
                       type="email"
                       autoComplete="email"
                       value={contact.email}
                       aria-invalid={!emailOk}
+                      aria-describedby={emailOk ? 'email-hint' : 'email-error'}
                       onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))}
                     />
+                    {emailOk && (
+                      <span id="email-hint" className={styles.fieldHint}>
+                        Work emails often send us to spam.
+                      </span>
+                    )}
+                    {!emailOk && (
+                      <span id="email-error" className={styles.fieldError}>
+                        Check this email address, or leave it blank.
+                      </span>
+                    )}
                   </label>
-                </div>
-                <p className={styles.reviewNote}>
-                  You answered <strong>{answeredCount} of {visibleQuestions.length}</strong> questions.
-                  {answeredCount < visibleQuestions.length && ' You can go back to any step using the bar above.'}
-                </p>
-                <div className={styles.submitArea}>
-                  <Turnstile onVerify={setCaptchaToken} />
-                  {status === 'error' && <p className={styles.error} role="alert">{message}</p>}
-                  <p className={styles.privacy}>
-                    Responses are reviewed only by the BERG Collective team and used to plan our programming.
-                  </p>
+                  <label className={`${styles.field} ${styles.fieldWide}`}>
+                    <span>Company</span>
+                    <input
+                      className={styles.input}
+                      type="text"
+                      autoComplete="organization"
+                      value={contact.company}
+                      onChange={(e) => setContact((c) => ({ ...c, company: e.target.value }))}
+                    />
+                  </label>
                 </div>
               </section>
             )}
@@ -686,7 +712,7 @@ export default function YearEndSurveyPage() {
               >
                 <span aria-hidden="true">←</span> Back
               </button>
-              {current === 'contact' ? (
+              {current === lastStep ? (
                 <button className={styles.primaryBtn} type="submit" disabled={status === 'submitting'}>
                   {status === 'submitting' ? 'Submitting…' : 'Submit survey'}
                 </button>
@@ -696,7 +722,7 @@ export default function YearEndSurveyPage() {
                 </button>
               )}
             </nav>
-            {current !== 'contact' && (
+            {current !== lastStep && (
               <p className={styles.saveNote}>Your answers save automatically. You can leave and come back.</p>
             )}
           </form>
