@@ -479,8 +479,13 @@ export default function BingoGameEditorPage() {
                 },
                 {
                   value: 'holiday-mixer',
-                  label: 'Toy Drive & Holiday Mixer',
+                  label: 'Toy Drive & Holiday Mixer (NYC)',
                   swatches: ['#6b1a26', '#c9a24b', '#f6eedf', '#2f5a3b'],
+                },
+                {
+                  value: 'holiday-mixer-la',
+                  label: 'Toy Drive & Holiday Mixer (LA)',
+                  swatches: ['#13233f', '#d4a24c', '#f5efe3', '#b4622d'],
                 },
                 // Midnight Rooftop is withheld until the dark surfaces are done.
                 // It currently only flips text to near-white while ~27 surfaces

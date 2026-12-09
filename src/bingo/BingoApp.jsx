@@ -192,6 +192,7 @@ function useBingoMeta(title) {
 function themeClass(theme) {
   if (theme === 'midnight-rooftop') return styles.themeMidnightRooftop;
   if (theme === 'holiday-mixer') return styles.themeHolidayMixer;
+  if (theme === 'holiday-mixer-la') return styles.themeHolidayMixerLa;
   return '';
 }
 

@@ -55,9 +55,34 @@
   background-size: 38px 38px;
 }
 
+/*
+ * Toy Drive & Holiday Mixer, Los Angeles. Same light approach as the NYC
+ * theme, using the LA flyer's midnight navy and gold on cream, with the
+ * gift ribbon's copper standing in for the clay accent.
+ */
+.themeHolidayMixerLa {
+  --bingo-ink: #0f1a2e;
+  --bingo-forest: #13233f;
+  --bingo-deep: #0b1730;
+  --bingo-gold: #d4a24c;
+  --bingo-bone: #f5efe3;
+  --bingo-paper: #fffcf6;
+  --bingo-clay: #b4622d;
+  --bingo-line: #dcd3c2;
+}
+
+.shell.themeHolidayMixerLa {
+  background:
+    linear-gradient(rgba(19, 35, 63, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(19, 35, 63, 0.04) 1px, transparent 1px),
+    var(--bingo-bone);
+  background-size: 38px 38px;
+}
+
 /* Keep scannable codes immune to theming. */
 .themeMidnightRooftop :is(canvas, svg[data-qr], [data-qr-surface]),
-.themeHolidayMixer :is(canvas, svg[data-qr], [data-qr-surface]) {
+.themeHolidayMixer :is(canvas, svg[data-qr], [data-qr-surface]),
+.themeHolidayMixerLa :is(canvas, svg[data-qr], [data-qr-surface]) {
   background: #fff;
 }
 
