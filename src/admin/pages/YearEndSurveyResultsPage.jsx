@@ -201,7 +201,7 @@ export default function YearEndSurveyResultsPage() {
   const [exporting, setExporting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [view, setView] = useState('summary');
-  const [filters, setFilters] = useState({ erg: '', level: '', years: '' });
+  const [filters, setFilters] = useState({ chapter: '', erg: '', level: '', years: '' });
   const [openId, setOpenId] = useState(null);
 
   const load = useCallback(async () => {
@@ -226,6 +226,7 @@ export default function YearEndSurveyResultsPage() {
     if (!data) return [];
     return data.responses.filter(
       (r) =>
+        (!filters.chapter || r.chapter === filters.chapter) &&
         (!filters.erg || r.erg_lead === filters.erg) &&
         (!filters.level || r.level === filters.level) &&
         (!filters.years || r.years_experience === filters.years)
@@ -273,7 +274,7 @@ export default function YearEndSurveyResultsPage() {
   const agree = (recommend.counts.strongly_agree || 0) + (recommend.counts.agree || 0);
   const wins = s.contributed_win;
   const ergLeads = s.erg_lead.counts.yes || 0;
-  const filtering = Boolean(filters.erg || filters.level || filters.years);
+  const filtering = Boolean(filters.chapter || filters.erg || filters.level || filters.years);
   const setFilter = (key) => (e) => setFilters((f) => ({ ...f, [key]: e.target.value }));
 
   return (
@@ -320,6 +321,16 @@ export default function YearEndSurveyResultsPage() {
         <>
           <div className={styles.filters} role="group" aria-label="Filter responses">
             <label>
+              <span>Chapter</span>
+              <select value={filters.chapter} onChange={setFilter('chapter')}>
+                <option value="">All chapters</option>
+                {q('chapter').options.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label>
               <span>ERG lead</span>
               <select value={filters.erg} onChange={setFilter('erg')}>
                 <option value="">Everyone</option>
@@ -348,7 +359,7 @@ export default function YearEndSurveyResultsPage() {
             <span className={styles.filterCount}>
               Showing {filtered.length} of {data.total} responses
               {filtering && (
-                <button type="button" className={styles.linkBtn} onClick={() => setFilters({ erg: '', level: '', years: '' })}>
+                <button type="button" className={styles.linkBtn} onClick={() => setFilters({ chapter: '', erg: '', level: '', years: '' })}>
                   Clear filters
                 </button>
               )}
@@ -414,6 +425,7 @@ export default function YearEndSurveyResultsPage() {
                       <th>Submitted</th>
                       <th>Respondent</th>
                       <th>Company</th>
+                      <th>Chapter</th>
                       <th>ERG lead</th>
                       <th className={styles.num}>Questions answered</th>
                       <th aria-label="Details" />
@@ -438,6 +450,11 @@ export default function YearEndSurveyResultsPage() {
   );
 }
 
+function chapterLabel(response) {
+  if (response.chapter === 'other') return response.chapter_other ? `Other: ${response.chapter_other}` : 'Other';
+  return q('chapter').options.find((o) => o.value === response.chapter)?.label || '';
+}
+
 function FragmentRow({ response, open, onToggle }) {
   return (
     <>
@@ -454,6 +471,7 @@ function FragmentRow({ response, open, onToggle }) {
           )}
         </td>
         <td>{response.company || <span className={styles.anon}>—</span>}</td>
+        <td>{chapterLabel(response) || <span className={styles.anon}>—</span>}</td>
         <td>{response.erg_lead === 'yes' ? 'Yes' : response.erg_lead === 'no' ? 'No' : '—'}</td>
         <td className={styles.num}>{response.answered}</td>
         <td className={styles.num}>
@@ -464,7 +482,7 @@ function FragmentRow({ response, open, onToggle }) {
       </tr>
       {open && (
         <tr className={styles.detailRow}>
-          <td colSpan={6}>
+          <td colSpan={7}>
             <ResponseDetail response={response} />
           </td>
         </tr>

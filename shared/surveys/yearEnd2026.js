@@ -12,11 +12,13 @@ export const SURVEY_TITLE = 'BERG 2026 Year-End Survey';
 
 const EVENTS = [
   { value: 'whitney', label: 'Portraits of Power @ The Whitney Museum', link: 'https://luma.com/bergwhitney2' },
+  { value: 'moca_first_fridays', label: 'First Fridays @ MOCA Geffen Contemporary (Los Angeles)', link: 'https://bit.ly/MOCABERG' },
   { value: 'do_the_right_thing', label: 'Do the Right Thing series @ Betterment HQ', link: 'https://luma.com/911vdfwr' },
   { value: 'ai_summit', label: 'Amplified Intelligence Summit @ Squarespace HQ', link: 'https://luma.com/qw6m5bzv' },
   { value: 'summer_mixer', label: 'BERG Summer Mixer @ Harbor', link: 'https://luma.com/bergmixer' },
   { value: 'monomyths', label: 'Monomyths: An Exclusive Tour @ The Southern Guild', link: 'https://luma.com/n5tgmhnp' },
-  { value: 'holiday_mixer', label: 'Holiday Mixer and Toy Drive @ Harbor', link: 'https://luma.com/t4cu29d1' },
+  { value: 'holiday_mixer', label: 'Holiday Mixer and Toy Drive @ Harbor (New York)', link: 'https://luma.com/t4cu29d1' },
+  { value: 'holiday_mixer_la', label: 'Holiday Mixer and Toy Drive @ LOST DTLA (Los Angeles)' },
 ];
 
 const AGREEMENT = [
@@ -56,6 +58,16 @@ export const SECTIONS = [
     id: 'overall',
     title: 'Overall year',
     questions: [
+      {
+        id: 'chapter',
+        type: 'single',
+        prompt: 'Which BERG chapter are you based in?',
+        options: [
+          { value: 'nyc', label: 'New York' },
+          { value: 'la', label: 'Los Angeles' },
+        ],
+        other: true,
+      },
       {
         id: 'erg_lead',
         type: 'single',
