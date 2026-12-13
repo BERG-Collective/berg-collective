@@ -1,5 +1,17 @@
 # Claude Code entrypoint: BERG Networking Bingo
 
+## How this site deploys (updated 2026-12-13)
+
+- GitHub repo `BERG-Collective/berg-collective` is connected to the Vercel
+  project `berg-collective-web` (bergcollective.org, blackergcollective.com).
+- **`main` is the production branch.** Merging or pushing to `main` deploys
+  the live site. Every other branch gets a preview URL only.
+- Do work on a feature branch, check its preview, then merge to `main`.
+- Don't deploy to production with `vercel --prod` from a local folder; that
+  skips GitHub and makes the live site drift from `main`.
+- `bingo/launch-hardening` was the old deploy branch. Its last unreleased
+  commit (Year-End Survey changes) still needs to be merged into `main`.
+
 Before changing this repository, read these files in order:
 
 1. `AGENTS.md`
