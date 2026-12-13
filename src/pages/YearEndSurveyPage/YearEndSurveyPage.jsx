@@ -95,7 +95,7 @@ function Choice({ type, name, checked, disabled, onChange, label, link }) {
       {link && (
         <a className={styles.choiceLink} href={link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
           View <span aria-hidden="true">→</span>
-          <span className={styles.srOnly}> {label} on Luma (opens in a new tab)</span>
+          <span className={styles.srOnly}> {label} event page (opens in a new tab)</span>
         </a>
       )}
     </label>
@@ -305,7 +305,7 @@ function Question({ q, answers, setAnswer }) {
   );
 }
 
-// Roughly 8 minutes for 22 questions.
+// Roughly 8 minutes for 23 questions.
 const SECONDS_PER_QUESTION = 22;
 const minutesFor = (questions) => Math.max(1, Math.round((questions * SECONDS_PER_QUESTION) / 60));
 

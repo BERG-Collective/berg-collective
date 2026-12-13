@@ -12,8 +12,8 @@ import {
 test('every question has a unique id and a page-order number', () => {
   const ids = QUESTIONS.map((q) => q.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(QUESTION_COUNT, 22);
-  assert.deepEqual(QUESTIONS.map((q) => q.number), Array.from({ length: 22 }, (_, i) => i + 1));
+  assert.equal(QUESTION_COUNT, 23);
+  assert.deepEqual(QUESTIONS.map((q) => q.number), Array.from({ length: 23 }, (_, i) => i + 1));
   const followUps = QUESTIONS.filter((q) => q.followUp).map((q) => q.followUp.id);
   for (const id of followUps) assert.ok(!ids.includes(id), `follow-up id ${id} collides with a question`);
 });
@@ -88,8 +88,8 @@ test('CSV columns turn stored values into readable labels', () => {
   const columns = csvColumns();
   const row = { recommend: 'strongly_agree', pillar_rank: ['mobility', 'community', 'professional'], career_support: { sponsor: 'somewhat' } };
   const get = (prefix) => columns.find((c) => c.header.startsWith(prefix)).get(row);
-  assert.equal(get('Q2.'), 'Definitely');
-  assert.equal(get('Q20.'), 'Economic Mobility > Fostering Community > Professional Development');
-  assert.equal(get('Q14. A sponsor'), 'Somewhat valuable');
+  assert.equal(get('Q3.'), 'Definitely');
+  assert.equal(get('Q21.'), 'Economic Mobility > Fostering Community > Professional Development');
+  assert.equal(get('Q15. A sponsor'), 'Somewhat valuable');
   assert.ok(SECTIONS.length >= 6);
 });
