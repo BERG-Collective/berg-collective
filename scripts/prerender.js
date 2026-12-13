@@ -45,6 +45,42 @@ const ROUTES = [
   '/aisummit/survey',
 ];
 
+// Routes that render client-side only (no prerendered markup, so no hydration),
+// but still need their own link-preview tags for iMessage, Slack, LinkedIn, etc.
+const SHELL_ROUTES = [
+  {
+    path: '/survey/2026',
+    title: 'BERG 2026 Year-End Survey',
+    description: 'Help shape BERG Collective’s 2027 programming. About 8 minutes, and every question is optional.',
+  },
+];
+
+function escAttr(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+function shellWithMeta(shell, { path, title, description }) {
+  const url = `https://bergcollective.org${path}`;
+  const t = escAttr(title);
+  const d = escAttr(description);
+  const swaps = [
+    [/<title>[^<]*<\/title>/, `<title>${t}</title>`],
+    [/(<meta name="description" content=")[^"]*/, `$1${d}`],
+    [/(<link rel="canonical" href=")[^"]*/, `$1${url}`],
+    [/(<meta property="og:title" content=")[^"]*/, `$1${t}`],
+    [/(<meta property="og:description" content=")[^"]*/, `$1${d}`],
+    [/(<meta property="og:url" content=")[^"]*/, `$1${url}`],
+    [/(<meta name="twitter:title" content=")[^"]*/, `$1${t}`],
+    [/(<meta name="twitter:description" content=")[^"]*/, `$1${d}`],
+  ];
+  let html = shell;
+  for (const [re, rep] of swaps) {
+    if (!re.test(html)) throw new Error(`prerender: ${path} could not set ${re}`);
+    html = html.replace(re, rep);
+  }
+  return html;
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -92,6 +128,15 @@ async function run() {
   if (!existsSync(join(DIST, 'index.html'))) {
     console.error('dist/index.html not found — run `npm run build` first');
     process.exit(1);
+  }
+
+  // Read the untouched SPA shell before '/' is prerendered over it.
+  const shell = await readFile(join(DIST, 'index.html'), 'utf-8');
+  for (const route of SHELL_ROUTES) {
+    const outPath = join(DIST, route.path.replace(/^\//, ''), 'index.html');
+    await mkdir(dirname(outPath), { recursive: true });
+    await writeFile(outPath, shellWithMeta(shell, route), 'utf-8');
+    console.log(`  ✓ wrote preview tags for ${route.path} -> ${outPath.replace(DIST, 'dist')}`);
   }
 
   const server = await startServer();

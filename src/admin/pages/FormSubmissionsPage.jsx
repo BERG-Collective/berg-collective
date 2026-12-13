@@ -13,6 +13,7 @@ const FORM_TYPES = [
   { value: 'volunteer', label: 'Volunteer' },
   { value: 'aisummit_openai', label: 'AI Summit — OpenAI Claim' },
   { value: 'aisummit_survey', label: 'AI Summit — Survey' },
+  { value: 'survey_year_end_2026', label: '2026 Year-End Survey' },
 ];
 
 const TYPE_PILL_CLASS = {
@@ -24,6 +25,7 @@ const TYPE_PILL_CLASS = {
   volunteer: 'pillWarm',
   aisummit_openai: 'pillBrick',
   aisummit_survey: 'pillGreen',
+  survey_year_end_2026: 'pillGreen',
 };
 
 const TYPE_LABELS = {
@@ -35,6 +37,7 @@ const TYPE_LABELS = {
   volunteer: 'Volunteer',
   aisummit_openai: 'AI Summit — OpenAI',
   aisummit_survey: 'AI Summit — Survey',
+  survey_year_end_2026: '2026 Year-End Survey',
 };
 
 const REVIEW_TABS = [
@@ -57,7 +60,7 @@ function formatDate(dateStr) {
 
 function getSubmitterInfo(submission) {
   const data = submission.data || {};
-  const name = data.name || [data.first_name, data.last_name].filter(Boolean).join(' ') || '—';
+  const name = data.name || [data.first_name || data.firstName, data.last_name || data.lastName].filter(Boolean).join(' ') || '—';
   const email = data.email || '—';
   return { name, email };
 }

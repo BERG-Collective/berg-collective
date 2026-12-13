@@ -27,7 +27,9 @@ const VolunteerPage = lazy(() => import('./pages/VolunteerPage/VolunteerPage'));
 const AiSummitPage = lazy(() => import('./pages/AiSummitPage/AiSummitPage'));
 const AiSummitOpenAIPage = lazy(() => import('./pages/AiSummitOpenAIPage/AiSummitOpenAIPage'));
 const AiSummitSurveyPage = lazy(() => import('./pages/AiSummitSurveyPage/AiSummitSurveyPage'));
+const YearEndSurveyPage = lazy(() => import('./pages/YearEndSurveyPage/YearEndSurveyPage'));
 const AdminApp = lazy(() => import('./admin/AdminApp'));
+const BingoApp = lazy(() => import('./bingo/BingoApp'));
 
 function Loading() {
   return <div style={{ padding: '100px 24px', textAlign: 'center', color: '#8e5f57' }}>Loading...</div>;
@@ -71,7 +73,9 @@ export default function App() {
           <Route path="/aisummit" element={<AiSummitPage />} />
           <Route path="/aisummit/openai" element={<AiSummitOpenAIPage />} />
           <Route path="/aisummit/survey" element={<AiSummitSurveyPage />} />
+          <Route path="/survey/2026" element={<YearEndSurveyPage />} />
           <Route path="/admin/*" element={<AdminApp />} />
+          <Route path="/bingo/*" element={<BingoApp />} />
           <Route path="/*" element={<PublicLayout />} />
         </Routes>
       </Suspense>

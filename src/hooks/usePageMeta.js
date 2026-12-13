@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 const SITE_URL = 'https://bergcollective.org';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/images/photos/DTRT-crowd-photo.jpg`;
+const DEFAULT_OG_IMAGE = `${SITE_URL}/images/hero/R5TF1611-1280.jpg`;
 
 function upsertMeta(selector, attrName, attrValue, content) {
   let el = document.head.querySelector(selector);

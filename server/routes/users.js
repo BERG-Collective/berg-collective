@@ -92,7 +92,7 @@ router.post('/invite', adminAuth, async (req, res) => {
     );
 
     const invite = rows[0];
-    const frontendUrl = process.env.FRONTEND_URL || 'https://berg-collective-web.vercel.app';
+    const frontendUrl = process.env.FRONTEND_URL || 'https://bergcollective.org';
     const link = `${frontendUrl}/admin/accept-invite?token=${token}`;
 
     // Send invite email
@@ -101,6 +101,7 @@ router.post('/invite', adminAuth, async (req, res) => {
       try {
         await resend.emails.send({
           from: 'BERG Collective <info@bergcollective.org>',
+          replyTo: 'info@blackergcollective.com',
           to: email,
           subject: "You're invited to BERG Collective",
           html: `
