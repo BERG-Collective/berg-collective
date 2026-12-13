@@ -9,8 +9,8 @@
 - Do work on a feature branch, check its preview, then merge to `main`.
 - Don't deploy to production with `vercel --prod` from a local folder; that
   skips GitHub and makes the live site drift from `main`.
-- `bingo/launch-hardening` was the old deploy branch. Its last unreleased
-  commit (Year-End Survey changes) still needs to be merged into `main`.
+- `bingo/launch-hardening` was the old deploy branch. Everything on it is now
+  merged into `main`; don't deploy from it.
 
 Before changing this repository, read these files in order:
 
