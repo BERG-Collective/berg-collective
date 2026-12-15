@@ -22,6 +22,8 @@ const resend = process.env.RESEND_API_KEY
 const FROM_EMAIL = 'BERG Collective <info@bergcollective.org>';
 const TO_EMAIL = 'rich@bergcollective.org';
 const CC_EMAIL = 'jazmine@bergcollective.org';
+// Survey responses (year-end and AI Summit) notify Elena only.
+const SURVEY_NOTIFY_EMAIL = 'elena@bergcollective.org';
 
 // File upload for application attachments (memory storage → Vercel Blob)
 const appUpload = multer({
@@ -85,6 +87,46 @@ function formatEmailHtml(title, fields) {
       </div>
     </div>
   `;
+}
+
+// Survey answers come from a public form, so escape them before they go into
+// the notification email's HTML.
+function escapeEmailHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Helper: email Elena about a survey response. Never throws, so a mail
+// problem can't lose the response, which is already saved by the time this runs.
+async function sendSurveyNotification(subject, title, fields, replyTo) {
+  if (!resend) {
+    console.log('[Resend] No API key — survey email not sent. Subject:', subject);
+    return false;
+  }
+  try {
+    const safeFields = fields
+      .filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== '')
+      .map(([label, value]) => [escapeEmailHtml(label), escapeEmailHtml(value)]);
+    const { error } = await resend.emails.send({
+      from: FROM_EMAIL,
+      to: SURVEY_NOTIFY_EMAIL,
+      replyTo: replyTo || undefined,
+      subject,
+      html: formatEmailHtml(escapeEmailHtml(title), safeFields),
+    });
+    if (error) {
+      console.error('[Resend] Survey email rejected:', error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('[Resend] Failed to send survey email:', err);
+    return false;
+  }
 }
 
 // ─── POST /api/forms/membership — Membership Application ───
@@ -426,6 +468,27 @@ const SURVEY_SESSIONS = {
   speed_of_thought: 'Speed of Thought: The Future of Entrepreneurship',
 };
 
+// Email Elena the answers from one AI Summit survey response.
+async function notifyAiSummitSurvey(data, updated) {
+  try {
+    const fields = [
+      ['Name', data.name],
+      ['Email', data.email],
+      ['Overall rating (1–5)', data.rating_overall],
+      ['Likely to recommend (0–10)', data.nps],
+      ...Object.entries(SURVEY_SESSIONS).map(([key, label]) => [label, data[`session_${key}`]]),
+      ['Most valuable', data.most_valuable],
+      ['General feedback', data.general_feedback],
+      ['Next summit', data.next_summit],
+    ];
+    const label = updated ? 'Updated AI Summit survey response' : 'New AI Summit survey response';
+    return sendSurveyNotification(`${label}: ${data.name}`, label, fields, data.email);
+  } catch (err) {
+    console.error('[Resend] Could not build survey email:', err);
+    return false;
+  }
+}
+
 // ─── POST /api/forms/aisummit-survey — AI Summit post-event pulse survey ───
 router.post('/aisummit-survey', rejectBot, async (req, res) => {
   try {
@@ -483,6 +546,7 @@ router.post('/aisummit-survey', rejectBot, async (req, res) => {
         JSON.stringify(data),
         existing[0].id,
       ]);
+      await notifyAiSummitSurvey(data, true);
       return res.status(200).json({ message: 'Your survey response has been updated. Thank you!' });
     }
 
@@ -490,6 +554,7 @@ router.post('/aisummit-survey', rejectBot, async (req, res) => {
       'INSERT INTO form_submissions (form_type, data) VALUES ($1, $2)',
       ['aisummit_survey', JSON.stringify(data)]
     );
+    await notifyAiSummitSurvey(data, false);
 
     res.status(201).json({ message: 'Thank you — your feedback helps us shape the next AI Summit!' });
   } catch (err) {
@@ -553,6 +618,25 @@ const parseSubmission = (row) => ({
   ...(typeof row.data === 'string' ? JSON.parse(row.data) : row.data || {}),
 });
 
+// Email Elena the answers from one year-end survey response. Only answered
+// questions are listed; the full set is in the admin results and CSV export.
+async function notifyYearEndSurvey(data, updated) {
+  try {
+    const fields = [
+      ['Name', data.name],
+      ['Email', data.email],
+      ['Company', data.company],
+      ...csvColumns().map((c) => [c.header, c.get(data)]),
+    ];
+    const who = data.name || data.email || 'Anonymous';
+    const label = updated ? 'Updated year-end survey response' : 'New year-end survey response';
+    return sendSurveyNotification(`${label}: ${who}`, label, fields, data.email);
+  } catch (err) {
+    console.error('[Resend] Could not build survey email:', err);
+    return false;
+  }
+}
+
 router.post('/surveys/year-end-2026', rejectBot, verifyTurnstile, async (req, res) => {
   try {
     const answers = sanitizeAnswers(req.body?.answers);
@@ -589,6 +673,7 @@ router.post('/surveys/year-end-2026', rejectBot, verifyTurnstile, async (req, re
           new Date().toISOString(),
           existing[0].id,
         ]);
+        await notifyYearEndSurvey(data, true);
         return res.status(200).json({ message: 'Your updated answers replaced your earlier response. Thank you!' });
       }
     }
@@ -597,6 +682,7 @@ router.post('/surveys/year-end-2026', rejectBot, verifyTurnstile, async (req, re
       SURVEY_FORM_TYPE,
       JSON.stringify(data),
     ]);
+    await notifyYearEndSurvey(data, false);
     return res.status(201).json({ message: 'Your answers will shape BERG’s programming for 2027. We appreciate you taking the time.' });
   } catch (err) {
     console.error('Year-end survey error:', err);
