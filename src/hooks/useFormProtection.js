@@ -1,6 +1,7 @@
 import { useRef, useCallback } from 'react';
 
-const FIELD_NAME = 'company_url';
+// Not a word browsers autofill (company, url, email...), so real visitors' autofill leaves it empty.
+const FIELD_NAME = 'hp_berg_check';
 const MIN_SUBMIT_TIME_MS = 3000;
 
 /**
@@ -22,17 +23,8 @@ export function useFormProtection() {
     autoComplete: 'off',
     'aria-hidden': true,
     className: '_fld_x',
-    style: {
-      position: 'absolute',
-      left: '-9999px',
-      top: '-9999px',
-      height: 0,
-      width: 0,
-      overflow: 'hidden',
-      opacity: 0,
-      zIndex: -1,
-      pointerEvents: 'none',
-    },
+    // display:none keeps browser autofill from filling it; bots reading the HTML still see it.
+    style: { display: 'none' },
   };
 
   const isBot = useCallback(() => {

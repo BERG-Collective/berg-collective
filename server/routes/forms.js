@@ -32,7 +32,9 @@ const appUpload = multer({
 // Honeypot bot protection — silently accept but discard bot submissions
 function rejectBot(req, res, next) {
   if (req.body?.company_url) {
-    // Bot detected — return fake success
+    // Bot detected — return fake success. Logged so a real visitor caught by
+    // the trap shows up in the runtime logs instead of vanishing silently.
+    console.warn('[honeypot] Discarded submission to', req.originalUrl);
     return res.status(201).json({ message: 'Thank you!' });
   }
   next();
@@ -581,8 +583,10 @@ router.post('/surveys/year-end-2026', rejectBot, verifyTurnstile, async (req, re
         [SURVEY_FORM_TYPE, email]
       );
       if (existing.length > 0) {
-        await pool.query('UPDATE form_submissions SET data = $1 WHERE id = $2', [
+        // Re-date the row so the update shows as the newest response in the admin.
+        await pool.query('UPDATE form_submissions SET data = $1, created_at = $2 WHERE id = $3', [
           JSON.stringify(data),
+          new Date().toISOString(),
           existing[0].id,
         ]);
         return res.status(200).json({ message: 'Your updated answers replaced your earlier response. Thank you!' });

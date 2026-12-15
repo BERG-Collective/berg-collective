@@ -255,7 +255,7 @@ export default function AiSummitOpenAIPage() {
                 <input
                   ref={honeypotRef}
                   type="text"
-                  name="company_url"
+                  name="hp_berg_check"
                   tabIndex={-1}
                   autoComplete="off"
                   className={styles.honeypot}

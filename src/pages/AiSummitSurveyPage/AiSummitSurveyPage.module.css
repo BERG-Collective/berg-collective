@@ -139,12 +139,9 @@
   gap: 20px;
 }
 .honeypot {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
+  /* display:none so browser autofill never fills it (an offscreen field gets autofilled
+     and the form silently discards the real submission). Bots reading the HTML still see it. */
+  display: none;
 }
 
 .card {
